@@ -1,0 +1,46 @@
+@startuml
+title DFD: Архитектура "Будущее 2.0"
+
+' Домены
+node "МЕДИЦИНА" as MED #D5E8D4
+node "ФИНАНСЫ" as FIN #DAE8FC
+node "ИИ" as AI #E1D5E7
+node "АНАЛИТИКА" as ANA #FFF2CC
+node "ИНТЕГРАЦИИ" as INT #FFE6CC
+
+' Внешние системы
+rectangle "ФАРМА" as PHARMA
+rectangle "ОБОРУДОВАНИЕ" as EQUIP
+rectangle "РЕГУЛЯТОРЫ" as REG
+
+' Пользователи
+circle "ВРАЧИ" as DOC
+circle "МЕНЕДЖЕРЫ" as MGR
+
+' Основные потоки
+MED --> AI : "Данные для ML"
+AI --> MED : "Результаты"
+
+MED --> FIN : "Счета"
+FIN --> MED : "Оплата"
+
+MED --> ANA : "Мед. агрегированные данные"
+FIN --> ANA : "Фин. агрегированные"
+AI --> ANA : "Прогнозы"
+
+PHARMA --> INT : "Каталог"
+EQUIP --> INT : "Диагностика"
+INT --> MED : "Данные"
+
+MED --> REG : "Статистика"
+FIN --> REG : "Отчетность"
+
+DOC --> MED : "Работа"
+MGR --> ANA : "Отчеты"
+
+
+legend bottom
+Домен: Медицина | Финансы |  ИИ | Аналитика | Интеграции
+end legend
+
+@enduml

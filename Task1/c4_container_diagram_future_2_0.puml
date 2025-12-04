@@ -1,0 +1,58 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров: Целевая архитектура "Будущее 2.0" (через год)
+
+Person(employee, "Сотрудник", "Аналитик, менеджер\nПользуется порталом для отчетов")
+Person(doctor, "Врач", "Работает в клинике\nНе использует портал")
+Person(client, "Клиент", "Пациент/пользователь\nфинтех-сервисов")
+
+System_Boundary(cloud, "Облачная инфраструктура") {
+
+    Container(portal, "Портал самообслуживания", "Веб-приложение", "Построение отчетов, дашборды\nМасштабируется горизонтально")
+    Container(portal_api, "API портала", "REST API", "Обработка запросов, бизнес-логика")
+    ContainerDb(portal_db, "База портала", "PostgreSQL", "Метаданные, настройки пользователей")
+
+    ContainerDb(finance_mart, "Витрина: Финансы", "ClickHouse/аналог", "Финансовые отчеты, счета, кредиты\nОбновляется ежедневно")
+    ContainerDb(hr_mart, "Витрина: Персонал", "ClickHouse/аналог", "Сотрудники, зарплаты, инвентарь")
+    ContainerDb(kpi_mart, "Витрина: KPI", "ClickHouse/аналог", "Ключевые показатели\nпо всем направлениям")
+
+    Container(med_system, "Мед. система", "PowerBuilder + API", "Легаси-система, изолирована\nМед.карты НЕ идут в витрины")
+    ContainerDb(med_db, "База мед.данных", "SQL Server/аналог", "Только для врачей, изолирована")
+
+    Container(fintech, "Финтех-сервисы", "Java/Go", "Банковские услуги, счета")
+    ContainerDb(fintech_db, "База финтех", "PostgreSQL", "Финансовые операции")
+
+    Container(ai_service, "ИИ-сервисы", "Python", "Анализ данных, прогнозы")
+
+    Container(etl, "Сервис ETL", "Airflow", "Перенос данных из источников в витрины")
+    Container(auth, "Сервис авторизации", "Keycloak/аналог", "Проверка прав доступа")
+    Container(gateway, "Шлюз данных", "API Gateway", "Единая точка доступа к витринам\nКонтроль и логирование")
+}
+
+Rel(employee, portal, "Строит отчеты", "HTTPS")
+Rel(portal, portal_api, "API запросы", "HTTPS")
+Rel(portal_api, gateway, "Запрос данных с проверкой прав", "HTTPS")
+Rel(gateway, finance_mart, "Чтение финансовых данных", "SQL")
+Rel(gateway, hr_mart, "Чтение данных по персоналу", "SQL")
+Rel(gateway, kpi_mart, "Чтение KPI", "SQL")
+
+Rel(doctor, med_system, "Работа с пациентами", "Локальная сеть")
+Rel(med_system, med_db, "Операции с мед.данными", "JDBC")
+
+Rel(client, fintech, "Финансовые операции", "HTTPS/мобильное приложение")
+Rel(fintech, fintech_db, "Финансовые транзакции", "JDBC")
+
+Rel(etl, fintech, "Забор финансовых данных", "API")
+Rel(etl, med_system, "Забор обезличенных метрик", "API (только не-PHI)")
+Rel(etl, finance_mart, "Загрузка в витрину", "SQL")
+Rel(etl, hr_mart, "Загрузка в витрину", "SQL")
+Rel(etl, kpi_mart, "Загрузка в витрину", "SQL")
+
+Rel(portal, auth, "Проверка пользователя", "OAuth2")
+Rel(gateway, auth, "Проверка прав доступа", "API")
+
+Rel(ai_service, gateway, "Запрос агрегированных данных для анализа", "API")
+Rel(etl, ai_service, "Передача данных для обучения моделей", "API")
+
+@enduml

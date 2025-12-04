@@ -1,0 +1,126 @@
+@startuml
+title Автоматизация развертывания в Yandex Cloud
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontSize 11
+skinparam arrowColor #333333
+skinparam arrowFontSize 10
+skinparam noteBackgroundColor #FFF9B2
+skinparam noteBorderColor #F9A825
+skinparam noteFontSize 9
+
+skinparam rectangle {
+  BackgroundColor #F8F9FA
+  BorderColor #DEE2E6
+  RoundCorner 12
+  Shadowing true
+}
+
+skinparam frame {
+  BackgroundColor #F1F3F4
+  BorderColor #BDC1C6
+  RoundCorner 15
+  BorderThickness 1
+}
+
+skinparam actor {
+  BackgroundColor #DAE8FC
+  BorderColor #4A5F7A
+  FontStyle bold
+}
+
+skinparam database {
+  BackgroundColor #ECEFF1
+  BorderColor #546E7A
+  RoundCorner 8
+}
+
+skinparam cloud {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+
+!define GIT_COLOR #E1F5E1
+!define GIT_BORDER #2E7D32
+!define CI_COLOR #FFF3E0
+!define CI_BORDER #EF6C00
+!define TF_COLOR #F3E5F5
+!define TF_BORDER #7B1FA2
+!define SECRETS_COLOR #FFF9C4
+!define SECRETS_BORDER #F9A825
+!define STORAGE_COLOR #ECEFF1
+!define STORAGE_BORDER #546E7A
+!define RESOURCES_COLOR #E8F5E8
+!define RESOURCES_BORDER #388E3C
+!define CLOUD_COLOR #E3F2FD
+!define CLOUD_BORDER #1565C0
+
+frame "Разработка" {
+  actor "Разработчик" as Dev
+  rectangle "Git репозиторий" as Git
+}
+
+frame "CI/CD Автоматизация" {
+  rectangle "CI/CD Пайплайн\n(GitHub Actions/Jenkins)" as CI
+  rectangle "Terraform" as TF
+}
+
+frame "Хранилища и Секреты" {
+  rectangle "Хранилище секретов" as Secrets
+  database "Object Storage" as Storage
+}
+
+frame "Облачная Платформа" {
+  cloud "Yandex Cloud" as YC
+  rectangle "Созданные ресурсы" as Resources
+}
+
+skinparam rectangle {
+  BackgroundColor<<Git>> #E1F5E1
+  BorderColor<<Git>> #2E7D32
+
+  BackgroundColor<<CI>> #FFF3E0
+  BorderColor<<CI>> #EF6C00
+
+  BackgroundColor<<TF>> #F3E5F5
+  BorderColor<<TF>> #7B1FA2
+
+  BackgroundColor<<Secrets>> #FFF9C4
+  BorderColor<<Secrets>> #F9A825
+
+  BackgroundColor<<Storage>> #ECEFF1
+  BorderColor<<Storage>> #546E7A
+
+  BackgroundColor<<Resources>> #E8F5E8
+  BorderColor<<Resources>> #388E3C
+}
+
+note right of Secrets
+  <color:black>🔐 <b>OAuth-токен</b></color>
+  <size:9><i>Настраивается вручную</i></size>
+end note
+
+note right of Storage
+  <color:black>💾 <b>.tfstate файл</b></color>
+  <size:9><i>Настраивается вручную</i></size>
+end note
+
+note right of Resources
+  <color:black>⚙️ <b>VPC, VM, Disk, Subnet</b></color>
+  <size:9><i>Управляется Terraform</i></size>
+end note
+
+Dev --> Git : "① пишет код"
+Git --> CI : "② запускает пайплайн"
+
+CI --> Secrets : "③ читает токен"
+CI --> Storage : "④ читает state-файл"
+
+CI --> TF : "⑤ выполняет"
+TF --> YC : "⑥ terraform apply"
+
+YC --> CI : "⑦ возвращает результат"
+CI --> Storage : "⑧ обновляет state"
+
+@enduml

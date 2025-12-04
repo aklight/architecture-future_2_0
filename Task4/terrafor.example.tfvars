@@ -1,0 +1,12 @@
+project = ""
+cloud_id = ""
+folder_id = ""
+zone = ""
+public_subnet_cidr = "10.30.1.0/24"
+private_subnet_cidr = "10.30.2.0/24"
+ssh_ingress_cidr = "0.0.0.0/0"
+ssh_public_key = ""
+image_family = "ubuntu-2004-lts"
+data_disk_size_gb = 20
+object_storage_access_key = ""
+object_storage_secret_key = ""
