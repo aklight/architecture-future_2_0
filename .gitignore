@@ -1,1 +1,25 @@
+
 .idea/
+
+
+# Файлы с чувствительными данными и конфигурацией
+key.json
+
+
+# Terraform файлы
+**/.terraform/
+**/.terraform.lock.hcl
+**/.terraform.tfstate*
+terraform.tfstate
+terraform.tfstate.*
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraformrc
+
+**/terraform.tfvars
+
+
+Task4/.terraform
+Task4/.terraformrc
+Task4/terraform.tfvars
